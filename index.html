@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YOUR NAME — Motion & Creative Dev</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #060606;
+    --fg: #f0ede6;
+    --accent: #e8ff47;
+    --muted: rgba(240,237,230,0.3);
+    --border: rgba(240,237,230,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'Space Mono', monospace;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 32px; height: 32px;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.15s ease;
+    opacity: 0.5;
+    mix-blend-mode: difference;
+  }
+
+  /* ───── HERO ───── */
+  #hero {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+  }
+
+  #hero-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.18;
+    image-rendering: pixelated;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    padding: 0 6vw 8vh;
+    width: 100%;
+  }
+
+  .hero-label {
+    font-size: 10px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+
+  .hero-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(52px, 9vw, 130px);
+    line-height: 0.92;
+    letter-spacing: -2px;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.4s forwards;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-meta {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.7s forwards;
+  }
+
+  .hero-desc {
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--muted);
+    max-width: 340px;
+  }
+
+  .hero-scroll {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .scroll-line {
+    width: 40px;
+    height: 1px;
+    background: var(--muted);
+    animation: scrollLine 2s ease-in-out infinite;
+  }
+
+  @keyframes scrollLine {
+    0%, 100% { width: 40px; opacity: 0.3; }
+    50% { width: 80px; opacity: 1; }
+  }
+
+  /* ───── NAV ───── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 28px 6vw;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    mix-blend-mode: difference;
+  }
+
+  .nav-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    letter-spacing: -0.5px;
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--fg);
+    text-decoration: none;
+    opacity: 0.5;
+    transition: opacity 0.2s;
+  }
+
+  .nav-links a:hover { opacity: 1; }
+
+  /* ───── SECTIONS ───── */
+  section {
+    padding: 120px 6vw;
+    border-top: 1px solid var(--border);
+  }
+
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 60px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    max-width: 200px;
+  }
+
+  /* ───── WORK GRID ───── */
+  #work .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 2px;
+  }
+
+  .project-card {
+    position: relative;
+    background: #0d0d0d;
+    overflow: hidden;
+    cursor: none;
+    group: true;
+  }
+
+  .card-canvas-wrap {
+    width: 100%;
+    aspect-ratio: 4/3;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .card-canvas-wrap canvas {
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    transition: opacity 0.4s;
+    opacity: 0.7;
+  }
+
+  .project-card:hover .card-canvas-wrap canvas {
+    opacity: 1;
+  }
+
+  .card-info {
+    padding: 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .card-tags {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(232,255,71,0.3);
+    padding: 3px 8px;
+    border-radius: 2px;
+  }
+
+  .card-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    margin-bottom: 8px;
+    letter-spacing: -0.3px;
+  }
+
+  .card-desc {
+    font-size: 11px;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+
+  .card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--fg);
+    text-decoration: none;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 2px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .card-link:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* ───── ABOUT ───── */
+  #about .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+
+  .about-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(36px, 4vw, 58px);
+    line-height: 1.1;
+    margin-bottom: 32px;
+  }
+
+  .about-body {
+    font-size: 12px;
+    line-height: 2;
+    color: var(--muted);
+  }
+
+  .about-body p + p { margin-top: 16px; }
+
+  .skills-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+
+  .skills-list li {
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: color 0.2s;
+  }
+
+  .skills-list li:hover { color: var(--fg); }
+
+  .skills-list li::before {
+    content: '↗';
+    color: var(--accent);
+    font-size: 10px;
+  }
+
+  /* ───── CONTACT ───── */
+  #contact {
+    min-height: 50vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .contact-big {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(42px, 7vw, 100px);
+    line-height: 1;
+    margin-bottom: 48px;
+    letter-spacing: -2px;
+  }
+
+  .contact-big em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .contact-links {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+
+  .contact-link {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .contact-link:hover { color: var(--accent); }
+
+  /* ───── FOOTER ───── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 24px 6vw;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+  }
+
+  /* ───── ANIMATIONS ───── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (max-width: 768px) {
+    #about .about-grid { grid-template-columns: 1fr; gap: 40px; }
+    .skills-list { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">YN</a>
+  <ul class="nav-links">
+    <li><a href="#work">Work</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-content">
+    <p class="hero-label">Motion · Canvas · Creative Dev</p>
+    <h1 class="hero-title">
+      Your<br><em>Name</em><br>Here
+    </h1>
+    <div class="hero-meta">
+      <p class="hero-desc">
+        I build motion-driven interfaces and generative visuals — blending Rive, WebGL, and creative coding into experiences that move.
+      </p>
+      <div class="hero-scroll">
+        <span class="scroll-line"></span>
+        Scroll
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WORK -->
+<section id="work">
+  <p class="section-label">Selected Work</p>
+  <div class="grid">
+
+    <!-- Project 1: Interference Pattern -->
+    <div class="project-card reveal">
+      <div class="card-canvas-wrap">
+        <canvas id="card1"></canvas>
+      </div>
+      <div class="card-info">
+        <div class="card-tags">
+          <span class="tag">Canvas 2D</span>
+          <span class="tag">Wave Math</span>
+        </div>
+        <h3 class="card-title">Interference Pattern</h3>
+        <p class="card-desc">
+          Pixel-threshold interference from 5 wave sources. Real-time controls for frequency, speed, and threshold.
+        </p>
+        <a class="card-link" href="#">View on CodePen ↗</a>
+      </div>
+    </div>
+
+    <!-- Project 2: Placeholder -->
+    <div class="project-card reveal" style="animation-delay:0.1s">
+      <div class="card-canvas-wrap">
+        <canvas id="card2"></canvas>
+      </div>
+      <div class="card-info">
+        <div class="card-tags">
+          <span class="tag">Rive</span>
+          <span class="tag">State Machine</span>
+        </div>
+        <h3 class="card-title">Your Next Project</h3>
+        <p class="card-desc">
+          Add your next Rive or WebGL experiment here. Replace this card with your own work.
+        </p>
+        <a class="card-link" href="#">View on CodePen ↗</a>
+      </div>
+    </div>
+
+    <!-- Project 3: Placeholder -->
+    <div class="project-card reveal" style="animation-delay:0.2s">
+      <div class="card-canvas-wrap">
+        <canvas id="card3"></canvas>
+      </div>
+      <div class="card-info">
+        <div class="card-tags">
+          <span class="tag">WebGL</span>
+          <span class="tag">GLSL</span>
+        </div>
+        <h3 class="card-title">Shader Experiment</h3>
+        <p class="card-desc">
+          Placeholder for your shader or generative art project. Document it here with a live preview.
+        </p>
+        <a class="card-link" href="#">View on CodePen ↗</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <p class="section-label">About</p>
+  <div class="about-grid reveal">
+    <div>
+      <h2 class="about-title">Motion is my<br><em style="font-style:italic; color:var(--accent)">medium.</em></h2>
+      <div class="about-body">
+        <p>I'm a motion & creative developer based in [Your City], specializing in real-time generative visuals and interactive interfaces.</p>
+        <p>Currently learning Rive and exploring the intersection of design tools and canvas programming. I believe every animation should feel inevitable — like it couldn't have moved any other way.</p>
+        <p>Open to freelance projects, collaborations, and creative experiments.</p>
+      </div>
+    </div>
+    <div>
+      <ul class="skills-list">
+        <li>Rive / Motion</li>
+        <li>Canvas 2D API</li>
+        <li>WebGL / GLSL</li>
+        <li>Three.js</li>
+        <li>Creative Coding</li>
+        <li>JavaScript / TS</li>
+        <li>Generative Art</li>
+        <li>React / Next.js</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <p class="section-label">Contact</p>
+  <h2 class="contact-big reveal">Let's make<br>something<br><em>move.</em></h2>
+  <div class="contact-links reveal">
+    <a class="contact-link" href="mailto:hello@yourname.com">↗ hello@yourname.com</a>
+    <a class="contact-link" href="https://github.com/yourusername" target="_blank">↗ GitHub</a>
+    <a class="contact-link" href="https://codepen.io/yourusername" target="_blank">↗ CodePen</a>
+    <a class="contact-link" href="https://twitter.com/yourusername" target="_blank">↗ Twitter / X</a>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 Your Name</span>
+  <span>Built with Canvas + HTML</span>
+</footer>
+
+<script>
+/* ═══════════════════════════════
+   CURSOR
+═══════════════════════════════ */
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+});
+
+(function animCursor() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  cursorRing.style.left = rx + 'px';
+  cursorRing.style.top = ry + 'px';
+  requestAnimationFrame(animCursor);
+})();
+
+document.querySelectorAll('a, .project-card').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.width = '16px';
+    cursor.style.height = '16px';
+    cursorRing.style.width = '56px';
+    cursorRing.style.height = '56px';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.width = '8px';
+    cursor.style.height = '8px';
+    cursorRing.style.width = '32px';
+    cursorRing.style.height = '32px';
+  });
+});
+
+/* ═══════════════════════════════
+   INTERFERENCE PATTERN ENGINE
+═══════════════════════════════ */
+function createInterference(canvas, opts = {}) {
+  const {
+    pixelSize = 6,
+    waves = 4,
+    speed = 1,
+    threshold = 0.5,
+    numSources = 5,
+    fullscreen = false
+  } = opts;
+
+  const ctx = canvas.getContext('2d');
+  let t = Math.random() * 100;
+
+  function resize() {
+    if (fullscreen) {
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+    }
+  }
+  resize();
+
+  function draw() {
+    t += 0.008 * speed;
+    const W = canvas.width, H = canvas.height;
+    const cx = W / 2, cy = H / 2;
+    const r = Math.min(W, H) * 0.27;
+
+    const sources = [
+      { x: cx, y: cy },
+      { x: cx, y: cy - r },
+      { x: cx, y: cy + r },
+      { x: cx - r, y: cy },
+      { x: cx + r, y: cy },
+    ].slice(0, numSources);
+
+    const freq = waves * 0.045;
+    const cols = Math.ceil(W / pixelSize);
+    const rows = Math.ceil(H / pixelSize);
+    const maskR = Math.min(W, H) * (fullscreen ? 0.6 : 0.46);
+
+    ctx.fillStyle = '#060606';
+    ctx.fillRect(0, 0, W, H);
+
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < cols; col++) {
+        const px = (col + 0.5) * pixelSize;
+        const py = (row + 0.5) * pixelSize;
+        const dx = px - cx, dy = py - cy;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (!fullscreen && dist > maskR) continue;
+
+        let val = 0;
+        for (const src of sources) {
+          const sdx = px - src.x, sdy = py - src.y;
+          val += Math.cos(Math.sqrt(sdx*sdx + sdy*sdy) * freq - t * 3);
+        }
+        val /= sources.length;
+
+        const normalized = (val + 1) / 2;
+        if (normalized > threshold) {
+          const edge = fullscreen ? 1 : Math.max(0, 1 - (dist / maskR) ** 3);
+          const b = Math.round(180 + 75 * edge);
+          ctx.fillStyle = `rgb(${b},${b},${b})`;
+          ctx.fillRect(col * pixelSize, row * pixelSize, pixelSize, pixelSize);
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+  if (fullscreen) window.addEventListener('resize', resize);
+}
+
+/* ═══════════════════════════════
+   INIT CANVASES
+═══════════════════════════════ */
+// Hero — fullscreen, subtle
+const heroCanvas = document.getElementById('hero-canvas');
+heroCanvas.width = window.innerWidth;
+heroCanvas.height = window.innerHeight;
+window.addEventListener('resize', () => {
+  heroCanvas.width = window.innerWidth;
+  heroCanvas.height = window.innerHeight;
+});
+createInterference(heroCanvas, { pixelSize: 8, waves: 3, speed: 0.6, threshold: 0.48, numSources: 5, fullscreen: true });
+
+// Card 1 — Interference Pattern project
+const c1 = document.getElementById('card1');
+c1.width = 400; c1.height = 300;
+createInterference(c1, { pixelSize: 5, waves: 4, speed: 1.2, threshold: 0.5 });
+
+// Card 2 — Noise / different feel
+const c2 = document.getElementById('card2');
+c2.width = 400; c2.height = 300;
+createInterference(c2, { pixelSize: 8, waves: 2, speed: 0.7, threshold: 0.45, numSources: 3 });
+
+// Card 3 — Dense fast
+const c3 = document.getElementById('card3');
+c3.width = 400; c3.height = 300;
+createInterference(c3, { pixelSize: 4, waves: 6, speed: 1.8, threshold: 0.52 });
+
+/* ═══════════════════════════════
+   SCROLL REVEAL
+═══════════════════════════════ */
+const observer = new IntersectionObserver(entries => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => entry.target.classList.add('visible'), i * 80);
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
